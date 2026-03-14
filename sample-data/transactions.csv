@@ -1,0 +1,21 @@
+date,description,amount,type
+2026-03-01,Monthly Salary,8500.00,INCOME
+2026-03-03,Rent Payment,2200.00,EXPENSE
+2026-03-04,Grocery Store,185.40,EXPENSE
+2026-03-05,Electricity Bill,142.30,EXPENSE
+2026-03-06,Internet Subscription,89.90,EXPENSE
+2026-03-07,Gas Station,210.00,EXPENSE
+2026-03-08,Restaurant Dinner,97.50,EXPENSE
+2026-03-10,Freelance Project,1200.00,INCOME
+2026-03-11,Gym Membership,79.90,EXPENSE
+2026-03-12,Pharmacy,65.00,EXPENSE
+2026-03-13,Streaming Services,55.90,EXPENSE
+2026-03-14,Coffee Shop,32.00,EXPENSE
+2026-03-15,Public Transport,150.00,EXPENSE
+2026-03-17,Grocery Store,220.60,EXPENSE
+2026-03-19,Movie Theater,48.00,EXPENSE
+2026-03-20,Health Insurance,450.00,EXPENSE
+2026-03-22,Clothing Store,189.90,EXPENSE
+2026-03-24,Investment Dividends,350.00,INCOME
+2026-03-26,Restaurant Lunch,42.00,EXPENSE
+2026-03-28,Uber Rides,78.50,EXPENSE
