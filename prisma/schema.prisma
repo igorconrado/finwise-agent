@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  name      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  analyses  Analysis[]
+}
+
+model Analysis {
+  id            String         @id @default(uuid())
+  userId        String
+  month         Int
+  year          Int
+  status        AnalysisStatus @default(PENDING)
+  totalIncome   Float          @default(0)
+  totalExpenses Float          @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  user          User           @relation(fields: [userId], references: [id])
+  transactions  Transaction[]
+  insights      Insight[]
+  report        Report?
+
+  @@unique([userId, month, year])
+}
+
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  AWAITING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model Transaction {
+  id            String          @id @default(uuid())
+  analysisId    String
+  description   String
+  amount        Float
+  type          TransactionType
+  date          DateTime
+  category      String?
+  isAnomaly     Boolean         @default(false)
+  anomalyReason String?
+  createdAt     DateTime        @default(now())
+  analysis      Analysis        @relation(fields: [analysisId], references: [id])
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model Insight {
+  id            String        @id @default(uuid())
+  analysisId    String
+  content       String
+  type          InsightType
+  status        InsightStatus @default(PENDING)
+  humanFeedback String?
+  reviewedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  analysis      Analysis      @relation(fields: [analysisId], references: [id])
+}
+
+enum InsightType {
+  PATTERN
+  ANOMALY
+  RECOMMENDATION
+  SUMMARY
+}
+
+enum InsightStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Report {
+  id            String   @id @default(uuid())
+  analysisId    String   @unique
+  summary       String
+  topCategories Json
+  totalIncome   Float
+  totalExpenses Float
+  balance       Float
+  savingsRate   Float
+  createdAt     DateTime @default(now())
+  analysis      Analysis @relation(fields: [analysisId], references: [id])
+}
