@@ -1,4 +1,8 @@
 import 'dotenv/config';
+
+// Remove API key so tests use mock agent (not real Anthropic API)
+delete process.env.ANTHROPIC_API_KEY;
+
 import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/config/prisma';
