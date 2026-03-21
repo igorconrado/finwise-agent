@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Financeiro — Finwise</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --border: #e8e4dc;
+    --border2: #d4cfc4;
+    --text: #1a1916;
+    --muted: #7a7670;
+    --faint: #b0aba3;
+    --accent: #1a5c38;
+    --accent-light: #e8f3ec;
+    --danger: #8b2020;
+    --danger-light: #f5e8e8;
+    --amber: #7a4e0a;
+    --amber-light: #fdf3e3;
+    --font: 'DM Sans', sans-serif;
+    --serif: 'Lora', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  @media print {
+    body { background: white; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    .report-wrap { max-width: 100%; padding: 0; }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 24px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .report-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+
+  .toolbar-brand {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: -0.3px;
+  }
+
+  .toolbar-actions { display: flex; gap: 10px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: var(--border); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn-primary:hover { background: #144d2f; }
+
+  /* HEADER DO RELATÓRIO */
+  .report-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 44px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  .report-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .report-period {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .report-generated {
+    font-size: 12px;
+    color: var(--faint);
+    font-family: var(--mono);
+  }
+
+  .report-summary {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1.8;
+    color: #3a3733;
+    font-style: italic;
+  }
+
+  /* MÉTRICAS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .metric-value.green { color: var(--accent); }
+  .metric-value.red { color: var(--danger); }
+  .metric-value.amber { color: var(--amber); }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--faint);
+    margin-top: 4px;
+  }
+
+  /* SEÇÃO */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* CATEGORIAS */
+  .category-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .category-row:last-child { border-bottom: none; }
+
+  .category-rank {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    width: 18px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .category-name {
+    font-size: 13.5px;
+    flex: 1;
+  }
+
+  .category-bar-wrap {
+    width: 120px;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .category-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  .category-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .category-amount {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--danger);
+    width: 100px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* INSIGHTS */
+  .insight-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .insight-item:last-child { border-bottom: none; }
+
+  .insight-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+
+  .type-pattern { background: #e8f0fb; color: #1a4a8a; }
+  .type-anomaly { background: var(--amber-light); color: var(--amber); }
+  .type-recommendation { background: var(--accent-light); color: var(--accent); }
+
+  .insight-text {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #3a3733;
+  }
+
+  .insight-feedback {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--faint);
+    font-style: italic;
+  }
+
+  /* TRANSAÇÕES */
+  .tx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .tx-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--faint);
+    text-align: left;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  .tx-table td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .tx-table tr:last-child td { border-bottom: none; }
+
+  .tx-date { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .tx-desc { color: var(--text); }
+  .tx-cat { font-size: 11px; color: var(--muted); }
+  .tx-amount { font-family: var(--mono); text-align: right; }
+  .tx-income { color: var(--accent); }
+  .tx-expense { color: var(--danger); }
+  .tx-anomaly { color: var(--amber); font-size: 11px; }
+
+  /* ANOMALIA DESTAQUE */
+  .anomaly-note {
+    background: var(--amber-light);
+    border: 1px solid #e8c97a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--amber);
+    margin-top: 6px;
+  }
+
+  /* FOOTER */
+  .report-footer {
+    text-align: center;
+    padding: 32px 0 8px;
+    font-size: 11px;
+    color: var(--faint);
+    font-family: var(--mono);
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* ESTADO DE LOADING / ERRO */
+  .state-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 60px 40px;
+    text-align: center;
+  }
+
+  .state-icon { font-size: 40px; margin-bottom: 16px; }
+  .state-title { font-family: var(--serif); font-size: 18px; margin-bottom: 8px; }
+  .state-sub { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="report-wrap">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-brand">finwise</div>
+    <div class="toolbar-actions">
+      <button class="btn" onclick="window.print()">🖨 Imprimir</button>
+    </div>
+  </div>
+
+  <div id="root">
+    <div class="state-box">
+      <div class="state-icon">⏳</div>
+      <div class="state-title">Carregando relatório...</div>
+      <div class="state-sub">Buscando dados da análise</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  function fmt(v) {
+    return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    return iso.slice(0, 10).split('-').reverse().join('/');
+  }
+
+  function fmtGenerated(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `Gerado em ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  function typeLabel(type) {
+    const map = {
+      PATTERN: ['type-pattern', 'Padrão'],
+      ANOMALY: ['type-anomaly', 'Anomalia'],
+      RECOMMENDATION: ['type-recommendation', 'Recomendação'],
+    };
+    const [cls, label] = map[type] || ['type-pattern', type];
+    return `<span class="insight-type ${cls}">${label}</span>`;
+  }
+
+  function render(a) {
+    const r = a.report;
+    const balance = r.balance;
+    const balClass = balance >= 0 ? 'green' : 'red';
+    const maxAmt = Math.max(...r.topCategories.map(c => c.amount), 1);
+    const anomalies = a.transactions.filter(t => t.isAnomaly);
+    const approvedInsights = a.insights.filter(i => i.status === 'APPROVED');
+
+    const cats = r.topCategories.map((c, i) => {
+      const pct = Math.round((c.amount / r.totalExpenses) * 100);
+      const barW = Math.round((c.amount / maxAmt) * 100);
+      return `
+        <div class="category-row">
+          <span class="category-rank">${i + 1}</span>
+          <span class="category-name">${c.category}</span>
+          <div class="category-bar-wrap"><div class="category-bar" style="width:${barW}%"></div></div>
+          <span class="category-pct">${pct}%</span>
+          <span class="category-amount">${fmt(c.amount)}</span>
+        </div>`;
+    }).join('');
+
+    const insights = approvedInsights.map(i => `
+      <div class="insight-item">
+        ${typeLabel(i.type)}
+        <div class="insight-text">${i.content}</div>
+        ${i.humanFeedback ? `<div class="insight-feedback">Nota do analista: ${i.humanFeedback}</div>` : ''}
+      </div>`).join('');
+
+    const txRows = a.transactions.map(t => {
+      const isExp = t.type === 'EXPENSE';
+      return `
+        <tr>
+          <td class="tx-date">${fmtDate(t.date)}</td>
+          <td>
+            <div class="tx-desc">${t.description}</div>
+            ${t.category ? `<div class="tx-cat">${t.category}</div>` : ''}
+            ${t.isAnomaly ? `<div class="anomaly-note">⚠ ${t.anomalyReason || 'Transação atípica identificada pelo agente'}</div>` : ''}
+          </td>
+          <td class="tx-amount ${isExp ? 'tx-expense' : 'tx-income'}">${isExp ? '−' : '+'}${fmt(t.amount)}</td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('root').innerHTML = `
+
+      <div class="report-header">
+        <div class="report-eyebrow">Relatório financeiro mensal</div>
+        <div class="report-period">${MONTHS[a.month - 1]} de ${a.year}</div>
+        <div class="report-generated">${fmtGenerated(r.createdAt)}</div>
+        <div class="report-summary">${r.summary}</div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Receita total</div>
+          <div class="metric-value green">${fmt(r.totalIncome)}</div>
+          <div class="metric-sub">entradas no período</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Despesa total</div>
+          <div class="metric-value red">${fmt(r.totalExpenses)}</div>
+          <div class="metric-sub">saídas no período</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Saldo</div>
+          <div class="metric-value ${balClass}">${fmt(balance)}</div>
+          <div class="metric-sub">${balance >= 0 ? 'resultado positivo' : 'resultado negativo'}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Taxa de poupança</div>
+          <div class="metric-value amber">${Number(r.savingsRate).toFixed(1)}%</div>
+          <div class="metric-sub">da receita poupada</div>
+        </div>
+      </div>
+
+      ${cats ? `
+      <div class="section">
+        <div class="section-title">Maiores categorias de gasto</div>
+        ${cats}
+      </div>` : ''}
+
+      ${approvedInsights.length ? `
+      <div class="section">
+        <div class="section-title">Análise do agente</div>
+        ${insights}
+      </div>` : ''}
+
+      ${anomalies.length ? `
+      <div class="section">
+        <div class="section-title">Transações atípicas detectadas</div>
+        ${anomalies.map(t => `
+          <div class="insight-item">
+            <div class="tx-desc" style="font-weight:500;margin-bottom:4px;">${t.description}</div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--danger);margin-bottom:6px;">${fmt(t.amount)}</div>
+            <div class="anomaly-note">⚠ ${t.anomalyReason || 'Transação atípica identificada pelo agente'}</div>
+          </div>`).join('')}
+      </div>` : ''}
+
+      <div class="section">
+        <div class="section-title">Extrato completo</div>
+        <table class="tx-table">
+          <thead><tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th style="text-align:right">Valor</th>
+          </tr></thead>
+          <tbody>${txRows}</tbody>
+        </table>
+      </div>
+
+      <div class="report-footer">
+        finwise · análise gerada por agente de IA com revisão humana · ${MONTHS[a.month - 1].toLowerCase()} ${a.year}
+      </div>
+    `;
+  }
+
+  function showError(msg) {
+    document.getElementById('root').innerHTML = `
+      <div class="state-box">
+        <div class="state-icon">⚠</div>
+        <div class="state-title">Não foi possível carregar</div>
+        <div class="state-sub">${msg}</div>
+      </div>`;
+  }
+
+  async function load() {
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const api = params.get('api') || localStorage.getItem('finwise_api') || 'http://localhost:3000';
+    const token = params.get('token') || localStorage.getItem('finwise_token');
+
+    if (!id) { showError('Nenhuma análise especificada. Adicione ?id=UUID na URL.'); return; }
+    if (!token) { showError('Token de autenticação não encontrado. Acesse pelo painel admin.'); return; }
+
+    try {
+      const res = await fetch(`${api}/api/analysis/${id}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) { showError(`Erro ${res.status} ao buscar análise.`); return; }
+      const data = await res.json();
+      if (!data.report) { showError('Esta análise ainda não tem relatório gerado.'); return; }
+      render(data);
+    } catch (e) {
+      showError('Erro de conexão. Verifique se o servidor está rodando.');
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>
