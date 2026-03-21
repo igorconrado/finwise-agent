@@ -12,7 +12,7 @@ export async function getAll(userId: string) {
 export async function getById(userId: string, analysisId: string) {
   const analysis = await prisma.analysis.findUnique({
     where: { id: analysisId },
-    include: { transactions: true, insights: true },
+    include: { transactions: true, insights: true, report: true },
   });
 
   if (!analysis || analysis.userId !== userId) {

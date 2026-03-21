@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finwise — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" style="width:100%; min-height:100vh;"></div>
+
+  <!-- APP SCREEN -->
+  <div id="app-screen" class="hidden" style="width:100%; min-height:100vh; display:flex;">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">finwise</div>
+        <div class="logo-sub">Agent Admin</div>
+      </div>
+      <nav class="nav">
+        <span class="nav-label">Principal</span>
+        <button class="nav-item active" onclick="App.navigate('dashboard')" data-page="dashboard">
+          <span class="nav-icon">◈</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="App.navigate('upload')" data-page="upload">
+          <span class="nav-icon">↑</span> Novo upload
+        </button>
+        <span class="nav-label">Análises</span>
+        <button class="nav-item" onclick="App.navigate('analyses')" data-page="analyses">
+          <span class="nav-icon">≡</span> Todas as análises
+        </button>
+        <button class="nav-item" onclick="App.navigate('detail')" data-page="detail">
+          <span class="nav-icon">◎</span> Análise ativa
+        </button>
+      </nav>
+      <div class="user-bar">
+        <div class="user-chip">
+          <div class="avatar" id="sidebar-avatar">--</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebar-name">—</div>
+            <div class="user-email" id="sidebar-email">—</div>
+          </div>
+          <button class="logout-btn" onclick="Auth.logout()" title="Sair">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <div class="page active" id="page-dashboard"></div>
+      <div class="page" id="page-upload"></div>
+      <div class="page" id="page-analyses"></div>
+      <div class="page" id="page-detail"></div>
+    </div>
+
+  </div>
+
+  <!-- JS: order matters — api first, then shared UI, then modules -->
+  <script src="js/api.js"></script>
+  <script>
+    /* ===========================
+       UI — Shared helpers & formatters
+       =========================== */
+    const UI = (() => {
+      const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+      function formatMoney(v) {
+        return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function statusBadge(status) {
+        const map = {
+          PENDING: ['badge-gray', 'Pendente'],
+          RUNNING: ['badge-info', 'Processando'],
+          AWAITING_REVIEW: ['badge-amber', 'Aguard. revisão'],
+          COMPLETED: ['badge-green', 'Concluída'],
+          FAILED: ['badge-red', 'Falhou'],
+        };
+        const [cls, label] = map[status] || ['badge-gray', status];
+        return `<span class="badge ${cls}">${label}</span>`;
+      }
+
+      function showAlert(elId, msg, type = 'danger') {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.className = `alert alert-${type}`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function hideAlert(elId) {
+        const el = document.getElementById(elId);
+        if (el) el.classList.add('hidden');
+      }
+
+      return { MONTHS, formatMoney, statusBadge, showAlert, hideAlert };
+    })();
+
+    /* ===========================
+       App — Shell, Router, Page Loader
+       =========================== */
+    const App = (() => {
+      const pageCache = {};
+
+      async function loadPage(name, container) {
+        if (pageCache[name]) {
+          container.innerHTML = pageCache[name];
+          return;
+        }
+
+        const res = await fetch(`pages/${name}.html`);
+        const html = await res.text();
+        pageCache[name] = html;
+        container.innerHTML = html;
+      }
+
+      async function navigate(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        const target = document.getElementById('page-' + page);
+        target.classList.add('active');
+        document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+
+        await loadPage(page, target);
+
+        if (page === 'dashboard') Dashboard.load();
+        if (page === 'upload') Upload.init();
+        if (page === 'analyses') Analyses.load();
+      }
+
+      async function showApp() {
+        document.getElementById('auth-screen').style.display = 'none';
+        const appScreen = document.getElementById('app-screen');
+        appScreen.classList.remove('hidden');
+        appScreen.style.display = 'flex';
+
+        const user = Auth.getUser();
+        const initials = user.name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('sidebar-name').textContent = user.name;
+        document.getElementById('sidebar-email').textContent = user.email;
+
+        navigate('dashboard');
+      }
+
+      function showAuth() {
+        document.getElementById('app-screen').style.display = 'none';
+        document.getElementById('app-screen').classList.add('hidden');
+
+        const authScreen = document.getElementById('auth-screen');
+        authScreen.style.display = '';
+
+        loadPage('login', authScreen).then(() => {
+          document.getElementById('api-url-display').textContent = Api.getBaseUrl();
+        });
+      }
+
+      async function init() {
+        if (Auth.init()) {
+          showApp();
+        } else {
+          showAuth();
+        }
+      }
+
+      return { navigate, showApp, showAuth, init };
+    })();
+  </script>
+  <script src="js/auth.js"></script>
+  <script src="js/analyses.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/upload.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/report.js"></script>
+  <!-- REPORT MODAL -->
+  <div id="report-modal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.6); overflow-y:auto; padding:40px 24px;">
+    <div style="max-width:760px; margin:0 auto; background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius-lg); overflow:visible;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:20px 28px; border-bottom:1px solid var(--border);">
+        <span style="font-size:15px; font-weight:500;">Relatório do cliente</span>
+        <button onclick="Detail.closeReport()" style="background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; line-height:1;">×</button>
+      </div>
+      <div id="report-modal-body" style="padding:28px 32px;"></div>
+    </div>
+  </div>
+
+  <script>
+    App.init();
+    document.getElementById('report-modal').addEventListener('click', function(e) {
+      if (e.target === this) Detail.closeReport();
+    });
+  </script>
+
+</body>
+</html>

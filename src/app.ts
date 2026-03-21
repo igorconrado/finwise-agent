@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import authRoutes from './auth/auth.routes';
 import uploadRoutes from './upload/upload.routes';
 import analysisRoutes from './analysis/analysis.routes';
@@ -7,6 +8,7 @@ import { errorHandler } from './middleware/error.middleware';
 
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 
 app.get('/health', (_req, res) => {

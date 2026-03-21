@@ -1,0 +1,19 @@
+<div class="page-header">
+  <div class="page-title">Dashboard</div>
+  <div class="page-sub">Visão geral das suas análises financeiras</div>
+</div>
+
+<div class="stats-grid" id="dash-stats">
+  <div class="stat-card"><div class="stat-label">Análises</div><div class="stat-value" id="stat-total">—</div></div>
+  <div class="stat-card"><div class="stat-label">Aguardando revisão</div><div class="stat-value amber" id="stat-pending">—</div></div>
+  <div class="stat-card"><div class="stat-label">Concluídas</div><div class="stat-value green" id="stat-done">—</div></div>
+  <div class="stat-card"><div class="stat-label">Em processamento</div><div class="stat-value" id="stat-proc">—</div></div>
+</div>
+
+<div class="table-wrap">
+  <div class="table-header">
+    <span class="table-title">Análises recentes</span>
+    <button class="btn btn-sm" onclick="Analyses.load(); App.navigate('analyses')">Ver todas</button>
+  </div>
+  <div id="dash-recent"></div>
+</div>

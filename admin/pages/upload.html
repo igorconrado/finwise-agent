@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div class="page-title">Novo upload</div>
+  <div class="page-sub">Envie um CSV de transações para análise pelo agente</div>
+</div>
+
+<div id="upload-alert" class="hidden"></div>
+
+<div class="upload-area" id="upload-area" onclick="Upload.triggerFileInput()">
+  <div class="upload-icon">📂</div>
+  <div class="upload-title">Clique ou arraste o CSV aqui</div>
+  <div class="upload-sub">Formato: date, description, amount, type · máx 5MB</div>
+  <input type="file" id="csv-file" accept=".csv" class="hidden" onchange="Upload.onFileChosen(event)">
+</div>
+
+<div id="file-chosen-bar" class="hidden">
+  <div class="file-chosen">
+    <span style="font-size:18px;">📄</span>
+    <span class="file-chosen-name" id="chosen-name">—</span>
+    <button class="btn btn-sm btn-danger" onclick="Upload.clearFile()">remover</button>
+  </div>
+</div>
+
+<div class="month-year-row">
+  <div class="form-group" style="margin:0">
+    <label class="form-label">Mês</label>
+    <select class="form-input" id="upload-month">
+      <option value="1">01 — Janeiro</option>
+      <option value="2">02 — Fevereiro</option>
+      <option value="3">03 — Março</option>
+      <option value="4">04 — Abril</option>
+      <option value="5">05 — Maio</option>
+      <option value="6">06 — Junho</option>
+      <option value="7">07 — Julho</option>
+      <option value="8">08 — Agosto</option>
+      <option value="9">09 — Setembro</option>
+      <option value="10">10 — Outubro</option>
+      <option value="11">11 — Novembro</option>
+      <option value="12">12 — Dezembro</option>
+    </select>
+  </div>
+  <div class="form-group" style="margin:0">
+    <label class="form-label">Ano</label>
+    <input class="form-input" type="number" id="upload-year" value="2026" min="2000">
+  </div>
+</div>
+
+<div style="font-size:12px; color:var(--muted); margin-bottom:16px;">
+  Exemplo de CSV válido: <span class="text-mono">2026-03-01,Salário,5000,INCOME</span>
+</div>
+
+<button class="btn btn-primary" onclick="Upload.submit()" id="upload-btn">Enviar e analisar</button>
